@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>양봉 일지</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#2a2116">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="양봉 일지">
+<style>
+:root{color-scheme:light dark;--bg:#fbf7ee;--card:#ffffff;--ink:#1f1a12;--mut:#6b5f4b;--line:#e4d9c2;--honey:#f2a900;--hon2:#fff1c9;--brown:#2a2116;--ok:#2f7d32;--okb:#e4f2e1;--warn:#a35f00;--warnb:#fff0d1;--bad:#c0392b;--badb:#fde3df;--old:#8a8173;--oldb:#efeadf}
+@media(prefers-color-scheme:dark){:root{--bg:#15110b;--card:#211b12;--ink:#f3ead8;--mut:#b8a988;--line:#3a3022;--honey:#f2a900;--hon2:#3b2d0c;--brown:#2a2116;--ok:#6cc070;--okb:#17301a;--warn:#f5b53d;--warnb:#3a2a0a;--bad:#ff6b5b;--badb:#3d1712;--old:#8f8573;--oldb:#2a241b}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+header{background:var(--brown);color:#f8eed8;padding:14px 16px 0}
+.hw{max-width:1240px;margin:0 auto}
+#sumT th:not(:first-child){text-align:right}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;line-height:1.05;font-weight:900;color:var(--honey);letter-spacing:-.5px}
+.st{margin-left:auto;font-size:13px;color:#d9ccb0;display:flex;gap:10px;flex-wrap:wrap}
+.st b{color:#fff}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+nav button{flex:none;background:none;border:0;color:#d9ccb0;padding:10px 14px 12px;font-weight:700;border-bottom:4px solid transparent;min-height:44px}
+nav button.on{color:#fff;border-color:var(--honey)}
+nav .cnt{display:inline-block;background:var(--bad);color:#fff;border-radius:10px;font-size:12px;padding:0 7px;margin-left:4px}
+main{max-width:900px;margin:0 auto;padding:14px 14px 90px}
+main.wide{max-width:1240px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card);font-size:14px;border:1px solid var(--line);border-radius:12px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--hon2);font-size:13px;white-space:nowrap}
+th button{background:none;border:0;font-weight:700;padding:0;min-height:32px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr[data-h]{cursor:pointer}tbody tr[data-h]:hover{background:var(--hon2)}
+.lv{display:inline-block;padding:1px 8px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap}
+.lv.ok{background:var(--okb);color:var(--ok)}.lv.warn{background:var(--warnb);color:var(--warn)}.lv.bad{background:var(--bad);color:#fff}.lv.old{background:var(--oldb);color:var(--old)}
+.tools{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin:12px 0 8px}
+@media(max-width:600px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+.steps{margin:0;padding-left:22px}.steps li{margin:6px 0}
+@media(min-width:900px){.ov{align-items:center}.sheet{border-radius:18px}}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;font-weight:700}
+.chip.on{background:var(--honey);border-color:var(--honey);color:#1f1a12}
+.hive{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:8px;align-items:center;margin:12px 0 6px}
+.arrow{height:64px;border-radius:14px;border:0;background:var(--brown);color:var(--honey);font-size:28px;font-weight:900}
+.hid{display:flex;align-items:center;justify-content:center;gap:4px;background:var(--hon2);border-radius:14px;height:64px;font-weight:900;font-size:34px;letter-spacing:-1px}
+.hid input{width:3.4em;border:0;background:transparent;font-weight:900;font-size:34px;text-align:center;padding:0}
+.hid input:focus{outline:none;border-bottom:3px solid var(--honey)}
+.last{font-size:14px;color:var(--mut);min-height:22px;text-align:center}
+.last b{color:var(--ink)}
+.codes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
+.code{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 8px}
+.code small{font-size:12px;color:var(--mut);font-weight:700}
+.code.on.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.code.on.warn{background:var(--warn);border-color:var(--warn);color:#fff}
+.code.on.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.code.on small{color:inherit;opacity:.8}
+.line2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.box{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--card)}
+.box label{font-size:13px;color:var(--mut);display:block}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:10px;border:0;background:var(--hon2);font-size:22px;font-weight:900}
+.step output{flex:1;text-align:center;font-size:26px;font-weight:900}
+.flag{width:100%;height:100%;min-height:72px;border-radius:12px;border:2px dashed var(--line);background:var(--card);font-weight:700}
+.flag.on{border-style:solid;border-color:var(--bad);color:var(--bad);background:var(--badb)}
+.memo{position:relative;margin-top:8px}
+textarea,input[type=text],input[type=number],input[type=date],select{width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+textarea{min-height:64px;resize:vertical;padding-right:56px}
+.mic{position:absolute;right:6px;top:6px;width:44px;height:44px;border-radius:50%;border:0;background:var(--hon2)}
+.mic.rec{background:var(--bad);color:#fff}
+.mic svg{width:20px;height:20px;vertical-align:middle}
+.save{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin-top:12px}
+.btn{min-height:56px;border-radius:12px;border:0;font-weight:900;font-size:17px;padding:8px 12px}
+.b1{background:var(--honey);color:#1f1a12}
+.b2{background:var(--ok);color:#fff}
+.b3{background:var(--card);border:1px solid var(--line);min-height:44px;font-size:15px}
+.b4{background:var(--brown);color:var(--honey)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mut);margin-top:10px;flex-wrap:wrap}
+.meta input{width:auto;padding:4px 8px;font-size:16px}
+h2{font-size:20px;margin:18px 0 8px;line-height:1.2}
+h3{font-size:16px;margin:14px 0 6px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}
+.fig{border-radius:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line)}
+.fig b{display:block;font-size:30px;line-height:1.1;font-weight:900}
+.fig span{font-size:13px;color:var(--mut)}
+.fig.bad b{color:var(--bad)}.fig.warn b{color:var(--warn)}.fig.ok b{color:var(--ok)}.fig.old b{color:var(--old)}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:10px 12px;min-height:56px}
+.item.bad{border-left-color:var(--bad)}.item.warn{border-left-color:var(--warn)}.item.ok{border-left-color:var(--ok)}.item.old{border-left-color:var(--old)}
+.item b{font-size:17px}
+.item .d{font-size:13px;color:var(--mut);white-space:nowrap}
+.item .t{font-size:14px}
+.item .m{display:block;color:var(--mut);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px}
+.tile{height:46px;border-radius:8px;border:0;font-weight:900;font-size:15px;background:var(--oldb);color:var(--old)}
+.tile.ok{background:var(--okb);color:var(--ok)}.tile.warn{background:var(--warnb);color:var(--warn)}.tile.bad{background:var(--bad);color:#fff}
+.tile.fl{box-shadow:inset 0 0 0 3px var(--bad)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:6px 0 10px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.form label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:2px}
+.form .full{grid-column:1/-1}
+.ylog{font-size:14px}
+.ylog .item{grid-template-columns:62px minmax(0,1fr)}
+.hint{font-size:13px;color:var(--mut)}
+.note{padding:10px 12px;border-radius:10px;background:var(--hon2);font-size:14px;margin-bottom:10px}
+.note.err{background:var(--badb);color:var(--bad)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--brown);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9;max-width:90vw}
+.toast.show{opacity:1}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:flex;align-items:flex-end;justify-content:center;z-index:8}
+.ov[hidden]{display:none}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.sheet h2{margin-top:0;display:flex;align-items:center;gap:10px}
+.x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:0;background:var(--hon2);font-size:20px}
+.hist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.hist div{border-bottom:1px solid var(--line);padding:6px 0;font-size:14px}
+.hist b{margin-right:6px}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.inline{display:flex;flex-wrap:wrap;gap:6px}
+.inline button{min-width:60px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-weight:700}
+nav .cnt[hidden]{display:none}
+.hid input[type=number]{width:3.4em;border:0;border-radius:0;background:transparent;font-size:34px;padding:0}
+@media(max-width:420px){.save{grid-template-columns:1fr}.hid,.hid input[type=number]{font-size:30px}}
+button{touch-action:manipulation}input[type=date]{-webkit-appearance:none;appearance:none;min-height:46px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="hw">
+  <div class="top"><h1>양봉 일지</h1>
+    <div class="st"><span>오늘 점검 <b id="today">0</b>통</span><span id="sync">연결 중…</span></div></div>
+  <nav id="nav">
+    <button data-t="check" class="on">점검 입력</button>
+    <button data-t="todo">확인할 통<span class="cnt" id="ntodo" hidden></span></button>
+    <button data-t="hives">벌통 현황</button>
+    <button data-t="table">전체 표 (PC)</button>
+    <button data-t="yard">봉장 작업</button>
+    <button data-t="setup">설정</button>
+  </nav>
+</div></header>
+<main>
+<div id="banner"></div>
+
+<section id="v-check">
+  <div class="chips" id="cYards"></div>
+  <div class="hive">
+    <button class="arrow" id="prev" aria-label="이전 통">◀</button>
+    <div class="hid"><span id="yLbl">A</span>-<input id="num" type="number" inputmode="numeric" min="1" aria-label="벌통 번호"></div>
+    <button class="arrow" id="next" aria-label="다음 통">▶</button>
+  </div>
+  <div class="last" id="last"></div>
+  <div class="codes" id="codes"></div>
+  <div class="line2">
+    <div class="box"><label>소비 장수 (벌 붙은 판)</label>
+      <div class="step"><button id="fm" aria-label="줄이기">−</button><output id="fr">–</output><button id="fp" aria-label="늘리기">+</button></div></div>
+    <button class="flag" id="flag">다시 볼 통 표시</button>
+  </div>
+  <div class="box" id="mBox" hidden style="margin-top:8px"><label for="mNum">합봉으로 합쳐 넣은 (없어지는) 통 번호 · 선택</label><input type="number" id="mNum" inputmode="numeric" min="1" placeholder="예: 24 → 같은 봉장 24번 통을 비활성 처리"></div>
+  <div class="box" id="pBox" hidden style="margin-top:8px"><label for="pNum">분봉으로 새로 생긴 통 번호 · 선택</label><input type="number" id="pNum" inputmode="numeric" min="1" placeholder="예: 121 → 같은 봉장 121번 통을 새로 등록"></div>
+  <div class="memo"><textarea id="memo" placeholder="메모 (예: 왕대 3개 제거, 화분 부족)"></textarea>
+    <button class="mic" id="mic" hidden aria-label="말로 입력"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button></div>
+  <div class="save">
+    <button class="btn b2" id="quick">이상없음 → 다음</button>
+    <button class="btn b1" id="save">저장하고 다음 통 →</button>
+  </div>
+  <div class="meta"><label>점검일 <input type="date" id="date"></label><span id="who"></span></div>
+</section>
+
+<section id="v-todo" hidden>
+  <div class="chips" id="tYards"></div>
+  <div class="figs" id="figs"></div>
+  <h2>확인이 필요한 통</h2>
+  <div class="list" id="todoList"></div>
+  <details id="oldBox"><summary id="oldSum">오래 점검 안 한 통</summary><div class="inline" id="oldList"></div></details>
+</section>
+
+<section id="v-hives" hidden>
+  <div class="chips" id="gYards"></div>
+  <div class="legend"><span><i style="background:var(--okb);outline:1px solid var(--ok)"></i>정상</span><span><i style="background:var(--warnb);outline:1px solid var(--warn)"></i>주의</span><span><i style="background:var(--bad)"></i>위험(무왕·질병)</span><span><i style="background:var(--oldb)"></i>미점검</span><span><i style="box-shadow:inset 0 0 0 3px var(--bad)"></i>다시 볼 통</span></div>
+  <div id="grids"></div>
+</section>
+
+<section id="v-yard" hidden>
+  <div class="card">
+    <h2 style="margin-top:0">봉장 전체 작업 기록</h2>
+    <p class="hint" style="margin-top:0">사양·방제·채밀처럼 봉장 전체에 한 일은 여기 한 줄로 남깁니다.</p>
+    <div class="chips" id="wTypes"></div>
+    <div class="form" style="margin-top:8px">
+      <label>날짜<input type="date" id="wDate"></label>
+      <label>봉장<select id="wYard"></select></label>
+      <label class="full">양 · 약제 · 수량<input type="text" id="wQty" placeholder="예: 설탕 1:1 1L씩 / 개미산 / 아카시아 18드럼"></label>
+      <label class="full">메모<input type="text" id="wMemo" placeholder="날씨, 특이사항"></label>
+    </div>
+    <button class="btn b1" id="wSave" style="width:100%;margin-top:10px">작업 기록 저장</button>
+  </div>
+  <h2>최근 작업</h2>
+  <div class="list ylog" id="wList"></div>
+</section>
+
+<section id="v-table" hidden>
+  <h2 style="margin-top:4px">봉장별 요약</h2>
+  <div class="scroll"><table id="sumT"></table></div>
+  <h2>전체 벌통 목록</h2>
+  <div class="tools">
+    <input type="text" id="qS" placeholder="번호·상태·메모 검색 (예: A-01, 왕대, 화분)">
+    <select id="qY"></select>
+    <select id="qL"><option value="">상태 전체</option><option value="need">확인 필요 (주의+위험)</option><option value="bad">위험</option><option value="warn">주의</option><option value="ok">정상</option><option value="old">미점검</option><option value="flag">다시 볼 통</option></select>
+  </div>
+  <p class="hint" id="qN" style="margin:0 0 6px"></p>
+  <div class="scroll"><table class="stack" id="allT"></table></div>
+  <p class="hint">줄을 누르면 그 통의 점검 기록이 열립니다. 다른 기기의 기록은 설정의 "백업 불러오기"로 합칩니다.</p>
+</section>
+
+<section id="v-setup" hidden>
+  <div class="card" style="margin-bottom:12px">
+    <h2 style="margin-top:0">처음 사용하세요?</h2>
+    <ol class="steps">
+      <li>아래에서 봉장 코드(예: A)와 번호 범위를 넣고 <b>벌통 등록</b>을 누릅니다.</li>
+      <li><b>점검 입력</b> 탭에서 상태를 누르고 저장하면 다음 통으로 넘어갑니다.</li>
+      <li>기록은 <b>이 기기에만</b> 저장됩니다. 휴대폰을 바꾸거나 앱을 지우면 사라지니, 맨 아래 <b>백업 파일 만들기</b>를 자주 눌러 두세요.</li>
+      <li>노트북에서 보려면 휴대폰의 백업 파일을 노트북으로 보내 <b>백업 불러오기</b>로 엽니다.</li>
+    </ol>
+    <p class="hint" id="linkState" style="margin-bottom:0"></p>
+  </div>
+  <div class="card">
+    <h2 style="margin-top:0">봉장·벌통 등록</h2>
+    <p class="hint" style="margin-top:0">봉장 코드는 영문 대문자 1~3자(A, B, SAN…)입니다. 번호 범위를 넣으면 그 통들이 한 번에 등록되고, 이미 있는 번호는 건너뜁니다.</p>
+    <div class="form">
+      <label>봉장 코드<input type="text" id="rCode" maxlength="3" autocapitalize="characters" placeholder="A"></label>
+      <label>봉장 이름<input type="text" id="rName" placeholder="뒷산 봉장"></label>
+      <label>시작 번호<input type="number" id="rFrom" inputmode="numeric" value="1" min="1"></label>
+      <label>끝 번호<input type="number" id="rTo" inputmode="numeric" value="100" min="1"></label>
+    </div>
+    <button class="btn b4" id="rGo" style="width:100%;margin-top:10px">벌통 등록</button>
+    <div id="rMsg" class="hint" style="margin-top:6px"></div>
+    <h3>등록된 봉장</h3><div class="list" id="yList"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2 style="margin-top:0">기본 설정</h2>
+    <div class="form">
+      <label>기록자 이름 (이 휴대폰)<input type="text" id="sWho" placeholder="예: 홍길동"></label>
+      <label>미점검 기준 (일)<input type="number" id="sStale" inputmode="numeric" min="1" value="14"></label>
+    </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2 style="margin-top:0">내보내기</h2>
+    <p class="hint" style="margin-top:0">한 해의 점검 기록 전체를 엑셀에서 열 수 있는 CSV로 받습니다.</p>
+    <div class="row"><select id="xYear" style="width:auto"></select>
+      <button class="btn b3" id="xDl">CSV 파일 받기</button><button class="btn b3" id="xCp">내용 복사</button></div>
+    <div id="xMsg" class="hint" style="margin-top:6px"></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <h2 style="margin-top:0">백업 · 기기 옮기기</h2>
+    <p class="hint" style="margin-top:0">모든 벌통과 기록을 파일 하나로 받습니다. 다른 기기에서 "백업 불러오기"로 열면 그 기기의 기록에 합쳐지고, 같은 기록은 두 번 들어가지 않습니다.</p>
+    <div class="row"><button class="btn b4" id="bkOut">백업 파일 만들기</button><button class="btn b3" id="bkIn">백업 불러오기</button><input type="file" id="bkFile" hidden></div>
+    <div id="bkMsg" class="hint" role="status" style="margin-top:6px"></div>
+  </div>
+  <p class="hint" id="mode" style="margin-top:12px"></p>
+</section>
+</main>
+
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <h2><span id="dTitle"></span><button class="x" id="dX" aria-label="닫기">✕</button></h2>
+  <div id="dState"></div>
+  <div class="row" style="margin-top:10px"><button class="btn b1" id="dGo">이 통 점검하기</button><button class="btn b3" id="dOff"></button></div>
+  <h3>점검 기록</h3><div class="hist" id="dHist"></div>
+</div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* 앱(안드로이드) 또는 일반 브라우저에서 파일 저장·음성 입력을 연결 */
+(()=>{
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const HOME=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(IOS&&!HOME)document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="note" id="install"><b>아이폰: 기록하기 전에 먼저 설치하세요</b><ol class="steps"><li>사파리의 <b>공유 버튼</b>(네모에서 화살표가 위로 나온 모양)을 누릅니다.</li><li><b>"홈 화면에 추가"</b>를 누릅니다.</li><li>홈 화면에 생긴 <b>양봉 일지</b> 아이콘으로 엽니다.</li></ol>지금 이 화면에서 적은 기록은 홈 화면 앱으로 넘어가지 않습니다. 카카오톡 안에서 열렸다면 사파리로 다시 여세요.</div>');
+const A=window.Android;let saved=null,fin=()=>{},st=()=>{};
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+window.appSaved=ok=>{const p=saved;saved=null;if(p)ok?p[0]():p[1](new Error('declined'))};
+window.appSpeech=t=>{st({state:'idle'});if(t)fin({text:t})};
+window.appBack=()=>{const o=document.getElementById('ov');if(!o.hidden){document.getElementById('dX').click();return true}
+  if(document.getElementById('v-check').hidden){document.querySelector('nav [data-t=check]').click();return true}return false};
+window.copyText=async t=>{if(A){A.copy(t);return}if(navigator.clipboard)return navigator.clipboard.writeText(t);throw 0};
+const save=async({filename,data})=>{
+  if(A){const d=await b64(data);if(saved)window.appSaved(false);return new Promise((ok,no)=>{saved=[ok,no];A.save(filename,data.type,d)})}
+  if(IOS&&navigator.canShare){const f=new File([data],filename,{type:data.type});if(navigator.canShare({files:[f]}))return navigator.share({files:[f]})}
+  const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+const dict=A?{onFinal:f=>{fin=f},onState:f=>{st=f},start:async()=>{st({state:'listening'});A.speak()},stop:async()=>st({state:'idle'})}:null;
+window.claude={use:async n=>n==='downloads'?{save}:n==='dictation'?dict:null};
+})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(3,'0');
+const hidOf=(y,n)=>y+'-'+pad(n);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+const md=s=>s?(+s.slice(5,7))+'/'+(+s.slice(8,10)):'';
+const daysSince=s=>s?Math.floor((new Date(today()+'T00:00')-new Date(s+'T00:00'))/864e5):9999;
+const ls={get(k,d){try{const v=localStorage.getItem('bj:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('bj:'+k,JSON.stringify(v))}catch(e){}}};
+const use=n=>(window.claude&&window.claude.use)?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+
+const CODES=[['O','이상없음','ok'],['E','산란 확인','ok'],['QX','무왕','bad'],['Q?','여왕 미확인','warn'],['QC','왕대','warn'],['S','분봉열','warn'],['W','약군','warn'],['F','먹이 부족','warn'],['V','응애 많음','warn'],['H','말벌 피해','warn'],['D','질병 의심','bad'],['RQ','여왕 교체','warn'],['M','합봉','ok'],['SP','분봉','warn'],['WT','월동','ok'],['WD','월동 폐사','bad']];
+const CM=Object.fromEntries(CODES.map(c=>[c[0],c]));
+const WORK=['설탕물 사양','화분떡','응애 방제','채밀','월동 준비','봉장 이동','기타'];
+
+const S={hives:{},meta:{yards:[],stale:14},mode:'wait',yard:ls.get('yard',null),num:ls.get('num',1),codes:new Set(),frames:null,flag:false,tab:'check',filt:'',wType:WORK[0],ylog:[],who:ls.get('who','')};
+let Q=ls.get('q',[]);
+let db=null,dl=null,dict=null,loaded=false;
+const saveQ=()=>ls.set('q',Q);
+
+/* ---------- storage ---------- */
+async function getDoc(p){if(db){const s=await db.doc(p).get();return s.exists?s.data():null}return ls.get('d/'+p,null)}
+async function setDoc(p,v){
+  if(db)return db.doc(p).set(v);
+  try{localStorage.setItem('bj:d/'+p,JSON.stringify(v))}catch(e){throw{code:'quota_exceeded',message:'이 기기의 저장 공간'}}
+  if(p.startsWith('hives/')){S.hives[p.slice(6)]=v;renderAll()}
+  else if(p==='meta/main'){S.meta=v;renderAll()}
+  else if(p==='yardlog/'+new Date().getFullYear()){S.ylog=v.e||[];renderYard()}
+}
+async function listHist(year){
+  if(db){const s=await db.collection('hist').where('year','==',year).get();return s.docs.map(d=>d.data())}
+  const out=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('bj:d/hist/')){const v=JSON.parse(localStorage.getItem(k));if(v&&v.year===year)out.push(v)}}}catch(e){}return out;
+}
+
+function initLocal(){
+  S.mode='local';
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('bj:d/hives/'))S.hives[k.slice(11)]=JSON.parse(localStorage.getItem(k))}}catch(e){}
+  S.meta=ls.get('d/meta/main',null)||{yards:[],stale:14};
+  S.ylog=(ls.get('d/yardlog/'+new Date().getFullYear(),null)||{}).e||[];
+  loaded=true;renderAll();flush();
+  try{localStorage.setItem('bj:test','1');localStorage.removeItem('bj:test')}catch(e){banner('이 브라우저에서는 기록을 저장할 수 없습니다. 파일을 내려받아 크롬이나 엣지로 여세요.',1)}
+  if(!yardsAll().length)go('setup');
+}
+/* records saved while signed out: queue them for the shared store */
+function migrateLocal(){
+  const keys=[],read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('bj:d/'))keys.push(k)}}catch(e){return}
+  if(!keys.length)return;
+  const jobs=[],m=read('bj:d/meta/main');
+  if(m&&Array.isArray(m.yards)&&m.yards.length)jobs.push({t:'meta',yards:m.yards});
+  const regs=[],insp=[],yard=[];
+  for(const k of keys){const v=read(k);if(!v)continue;
+    if(k.startsWith('bj:d/hives/'))regs.push({t:'reg',h:k.slice(11),v});
+    else if(k.startsWith('bj:d/hist/'))for(const e of v.e||[])insp.push({t:'insp',e});
+    else if(k.startsWith('bj:d/yardlog/'))for(const e of v.e||[])yard.push({t:'yard',e});}
+  Q=jobs.concat(regs,insp,yard,Q);saveQ();
+  if(ls.get('q',[]).length!==Q.length)return;
+  try{for(const k of keys)localStorage.removeItem(k)}catch(e){}
+  if(insp.length||yard.length||regs.length)toast('이 기기에만 있던 기록을 공유 저장소로 보내는 중');
+}
+function initDb(){
+  S.mode='db';
+  migrateLocal();
+  const t=setTimeout(()=>{if(!loaded)banner('저장소에 아직 연결되지 않았습니다. 입력한 기록은 휴대폰에 보관했다가 연결되면 보냅니다.')},10000);
+  const fail=e=>{clearTimeout(t);banner('저장소 연결이 끊겼습니다 ('+esc(e&&e.code||'오류')+'). 페이지를 다시 열어 주세요. 입력한 기록은 휴대폰에 보관됩니다.',1)};
+  db.collection('hives').onSnapshot(s=>{
+    for(const c of s.docChanges()){if(c.type==='removed')delete S.hives[c.doc.id];else S.hives[c.doc.id]=c.doc.data()}
+    if(!s.metadata.fromCache){clearTimeout(t);if(!loaded){loaded=true;seedYards()}banner('');S.sync=new Date()}
+    renderAll();
+  },fail);
+  db.doc('meta/main').onSnapshot(s=>{if(s.exists)S.meta=Object.assign({yards:[],stale:14},s.data());renderAll()},fail);
+  db.doc('yardlog/'+new Date().getFullYear()).onSnapshot(s=>{S.ylog=s.exists?(s.data().e||[]):[];renderYard()},()=>{});
+  flush();
+}
+
+/* ---------- queue: saved on phone first, then sent ---------- */
+let flushing=false;
+async function flush(){
+  if(flushing||S.mode==='wait'||!Q.length){status();return}
+  flushing=true;status();
+  try{
+    while(Q.length){await run(Q[0]);Q.shift();saveQ();status()}
+  }catch(e){
+    if(e&&e.code==='invalid_argument')banner('기록을 저장할 권한이 없습니다. 페이지 주인에게 "참여자(Contributor)" 이상 권한을 요청하세요.',1);
+    else if(e&&e.code==='quota_exceeded')banner('저장 공간이 가득 찼습니다: '+esc(e.message),1);
+  }
+  flushing=false;status();
+}
+async function appendTo(p,base,e){
+  const cur=await getDoc(p);const arr=cur&&Array.isArray(cur.e)?cur.e.slice():[];
+  if(!arr.some(x=>x.id===e.id)){arr.push(e);await setDoc(p,Object.assign({},base,{e:arr}))}
+}
+async function run(j){
+  const e=j.e;
+  if(j.t==='insp'){
+    const yr=+e.d.slice(0,4);
+    await appendTo('hist/'+e.h+'_'+yr,{hive:e.h,year:yr},e);
+    const hv=await getDoc('hives/'+e.h);const key=e.d+'|'+e.ts;
+    if(!hv||!hv.key||hv.key<=key)await setDoc('hives/'+e.h,Object.assign({y:e.y,n:e.n,active:true},hv||{},{codes:e.c,frames:e.f,note:e.m,date:e.d,by:e.b,flag:e.fl,key}));
+  }else if(j.t==='yard'){
+    const yr=+e.d.slice(0,4);await appendTo('yardlog/'+yr,{year:yr},e);
+  }else if(j.t==='off'){
+    const hv=await getDoc('hives/'+j.h);
+    if(hv&&hv.active!==false)await setDoc('hives/'+j.h,Object.assign({},hv,{active:false,mergedInto:j.into,aTs:Date.now()}));
+  }else if(j.t==='new'){
+    const hv=await getDoc('hives/'+j.h);
+    if(!hv)await setDoc('hives/'+j.h,{y:j.y,n:j.n,active:true,aTs:Date.now(),from:j.from,note:j.from+'에서 분봉'});
+    else if(hv.active===false)await setDoc('hives/'+j.h,Object.assign({},hv,{active:true,from:j.from,aTs:Date.now()}));
+  }else if(j.t==='reg'){
+    const hv=await getDoc('hives/'+j.h);
+    if(!hv)await setDoc('hives/'+j.h,{y:j.v.y,n:j.v.n,active:j.v.active!==false});
+  }else if(j.t==='meta'){
+    const cur=await getDoc('meta/main')||{yards:[],stale:14};const ys=(cur.yards||[]).slice();
+    for(const y of j.yards)if(y&&y.c&&!ys.some(x=>x.c===y.c))ys.push(y);
+    if(ys.length!==(cur.yards||[]).length)await setDoc('meta/main',Object.assign({stale:14},cur,{yards:ys.sort((a,b)=>a.c<b.c?-1:1)}));
+  }
+}
+setInterval(flush,20000);addEventListener('online',flush);
+/* A·B·C 그룹(봉장) 기본 생성 — 이미 있으면 건너뜀 */
+function seedYards(){if(S.openAfter){const id=S.openAfter;S.openAfter=null;setTimeout(()=>openHive(id),0)}const need=['A','B','C'].filter(c=>!S.meta.yards.some(y=>y.c===c));if(!need.length)return;Q.push({t:'meta',yards:need.map(c=>({c,name:c+' 그룹'}))});saveQ();flush()}
+
+/* ---------- helpers ---------- */
+function level(h){
+  if(!h||!h.date)return'old';
+  const c=h.codes||[];
+  if(c.some(x=>CM[x]&&CM[x][2]==='bad'))return'bad';
+  if(h.flag||c.some(x=>CM[x]&&CM[x][2]==='warn'))return'warn';
+  if(c.includes('WT'))return'ok';
+  if(daysSince(h.date)>(+S.meta.stale||14))return'old';
+  return'ok';
+}
+const codeTxt=c=>(c||[]).map(x=>CM[x]?CM[x][1]:x).join(' · ');
+const yardName=c=>{const y=S.meta.yards.find(y=>y.c===c);return y&&y.name?c+' '+y.name:c};
+function active(){return Object.entries(S.hives).filter(([,h])=>h&&h.active!==false).map(([id,h])=>Object.assign({id},h)).sort((a,b)=>a.y<b.y?-1:a.y>b.y?1:a.n-b.n)}
+function yardsAll(){const s=new Set(S.meta.yards.map(y=>y.c));for(const h of Object.values(S.hives))if(h&&h.y)s.add(h.y);return[...s].sort()}
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),1800)}
+function banner(m,err){$('banner').innerHTML=m?'<div class="note'+(err?' err':'')+'">'+m+'</div>':''}
+function status(){
+  const p=Q.length;
+  $('sync').textContent=S.mode==='wait'?'연결 중…':p?'미전송 '+p+'건'+(flushing?' · 보내는 중':''):(S.mode==='db'?'저장됨 · 모든 기기 공유'+(S.sync?' · '+S.sync.getHours()+':'+String(S.sync.getMinutes()).padStart(2,'0')+' 동기화':''):'이 기기에 저장됨');
+  const ln=$('linkState');if(ln)ln.textContent=S.mode==='db'?'현재 상태: 연결됨. 이 기기의 기록이 다른 기기와 공유되고 있습니다.':S.mode==='local'?'':'현재 상태: 연결 중…';
+  $('today').textContent=Object.values(S.hives).filter(h=>h&&h.date===today()).length;
+}
+
+/* ---------- check view ---------- */
+$('codes').innerHTML=CODES.map(c=>'<button class="code '+c[2]+'" data-c="'+esc(c[0])+'">'+esc(c[1])+'<small>'+esc(c[0])+'</small></button>').join('');
+const freshDates=()=>{for(const i of['date','wDate'])if(!S['ed_'+i])$(i).value=today()};freshDates();
+for(const i of['date','wDate'])$(i).onchange=()=>{S['ed_'+i]=$(i).value!==today()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){freshDates();renderAll()}});
+$('who').textContent=S.who?'기록자: '+S.who:'';
+
+function yardChips(el,cur,all){
+  const ys=yardsAll();
+  el.innerHTML=(all?['']:[]).concat(ys).map(y=>'<button class="chip'+(y===cur?' on':'')+'" data-y="'+esc(y)+'">'+esc(y?yardName(y):'전체')+'</button>').join('')||'<span class="hint">설정 탭에서 봉장과 벌통을 먼저 등록하세요.</span>';
+}
+function loadHive(){
+  const id=hidOf(S.yard,S.num),h=S.hives[id];
+  S.codes=new Set();S.flag=false;S.frames=h&&h.frames!=null?h.frames:null;$('memo').value='';$('mNum').value='';$('pNum').value='';
+  ls.set('yard',S.yard);ls.set('num',S.num);renderCheck();
+}
+function renderCheck(){
+  const ys=yardsAll();if(!S.yard||!ys.includes(S.yard))S.yard=ys[0]||'A';
+  yardChips($('cYards'),S.yard);
+  $('yLbl').textContent=S.yard;
+  if(document.activeElement!==$('num'))$('num').value=pad(S.num);
+  const id=hidOf(S.yard,S.num),h=S.hives[id];
+  $('last').innerHTML=!h?'등록되지 않은 번호입니다 (저장하면 새로 등록됨)':h.active===false?'비활성(합봉·폐사) 처리된 통입니다':!h.date?'아직 점검 기록 없음':'지난 점검 <b>'+esc(md(h.date))+'</b> · '+esc(codeTxt(h.codes))+(h.frames!=null?' · 소비 '+esc(h.frames):'')+(h.note?' · '+esc(h.note):'');
+  for(const b of $('codes').children)b.classList.toggle('on',S.codes.has(b.dataset.c));
+  $('mBox').hidden=!S.codes.has('M');
+  $('pBox').hidden=!S.codes.has('SP');
+  $('fr').textContent=S.frames==null?'–':S.frames;
+  $('flag').classList.toggle('on',S.flag);
+  $('flag').textContent=S.flag?'다시 볼 통 ✓':'다시 볼 통 표시';
+}
+function nums(y){return active().filter(h=>h.y===y).map(h=>h.n)}
+function step(d){
+  const ns=nums(S.yard);let n=S.num;
+  if(ns.length){const c=d>0?ns.filter(x=>x>n):ns.filter(x=>x<n).reverse();n=c.length?c[0]:n+d}else n+=d;
+  S.num=Math.max(1,n);loadHive();
+}
+$('codes').onclick=e=>{const b=e.target.closest('.code');if(!b)return;const c=b.dataset.c;
+  if(S.codes.has(c))S.codes.delete(c);else{S.codes.add(c);if(c==='O')for(const x of[...S.codes])if(CM[x][2]!=='ok')S.codes.delete(x);if(CM[c][2]!=='ok')S.codes.delete('O');if(c==='WD')S.codes.delete('WT');if(c==='WT')S.codes.delete('WD')}
+  renderCheck()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('num').onchange=()=>{const n=parseInt($('num').value,10);if(n>0){S.num=n;loadHive()}};
+$('fm').onclick=()=>{S.frames=S.frames==null?0:Math.max(0,S.frames-1);renderCheck()};
+$('fp').onclick=()=>{S.frames=S.frames==null?1:Math.min(30,S.frames+1);renderCheck()};
+$('flag').onclick=()=>{S.flag=!S.flag;renderCheck()};
+$('cYards').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.yard=b.dataset.y;const ns=nums(S.yard);S.num=ns[0]||1;loadHive()};
+function save(quick){
+  freshDates();
+  const c=quick?['O']:[...S.codes];let m=quick?'':$('memo').value.trim();
+  const mn=parseInt($('mNum').value,10),mg=!quick&&c.includes('M')&&mn>0&&mn!==S.num?hidOf(S.yard,mn):null;
+  if(mg){m=(m?m+' · ':'')+mg+' 합봉';Q.push({t:'off',h:mg,into:hidOf(S.yard,S.num)});saveQ();if(S.hives[mg])S.hives[mg]=Object.assign({},S.hives[mg],{active:false,mergedInto:hidOf(S.yard,S.num)})}
+  const pn=parseInt($('pNum').value,10),sp=!quick&&c.includes('SP')&&pn>0&&pn!==S.num?hidOf(S.yard,pn):null;
+  if(sp){const me=hidOf(S.yard,S.num);m=(m?m+' · ':'')+sp+'(으)로 분봉';Q.push({t:'new',h:sp,y:S.yard,n:pn,from:me});saveQ();S.hives[sp]=Object.assign({y:S.yard,n:pn},S.hives[sp]||{},{active:true,from:me})}
+  if(!c.length&&!m&&!S.flag){toast('상태를 하나 이상 고르세요');return}
+  const d=$('date').value||today(),id=hidOf(S.yard,S.num),ts=Date.now();
+  const e={id:ts.toString(36)+Math.random().toString(36).slice(2,6),h:id,y:S.yard,n:S.num,d,c,f:S.frames,fl:quick?false:S.flag,m,b:S.who,ts};
+  Q.push({t:'insp',e});saveQ();
+  const prev=S.hives[id]||{y:S.yard,n:S.num,active:true};
+  if(!prev.date||prev.date<=d)S.hives[id]=Object.assign({},prev,{codes:c,frames:e.f,note:m,date:d,by:S.who,flag:e.fl});
+  toast(id+' 저장됨');step(1);renderAll();flush();
+}
+$('save').onclick=()=>save(false);$('quick').onclick=()=>save(true);
+
+/* dictation */
+use('dictation').then(d=>{if(!d)return;dict=d;$('mic').hidden=false;
+  d.onFinal(({text})=>{const t=$('memo');t.value=(t.value?t.value+' ':'')+text});
+  d.onState(({state})=>$('mic').classList.toggle('rec',state==='listening'));});
+$('mic').onclick=()=>{if(!dict)return;if($('mic').classList.contains('rec')){dict.stop().catch(()=>{});return}
+  dict.start().catch(err=>{if(err&&(err.code==='not_granted'||err==='not_granted'))$('mic').hidden=true})};
+
+/* ---------- todo view ---------- */
+function renderTodo(){
+  yardChips($('tYards'),S.filt,1);
+  const hs=active().filter(h=>!S.filt||h.y===S.filt);
+  const cnt={ok:0,warn:0,bad:0,old:0};hs.forEach(h=>cnt[level(h)]++);
+  $('figs').innerHTML=[['','전체 통',hs.length],['ok','정상',cnt.ok],['warn','주의',cnt.warn],['bad','위험',cnt.bad],['old','미점검',cnt.old]].map(f=>'<div class="fig '+f[0]+'"><b>'+f[2]+'</b><span>'+f[1]+'</span></div>').join('');
+  const pr=hs.filter(h=>{const l=level(h);return l==='bad'||l==='warn'}).sort((a,b)=>(level(a)==='bad'?0:1)-(level(b)==='bad'?0:1)||(a.y<b.y?-1:a.y>b.y?1:a.n-b.n));
+  $('todoList').innerHTML=pr.length?pr.map(h=>'<button class="item '+level(h)+'" data-h="'+esc(h.id)+'"><b>'+esc(h.id)+'</b><span class="t">'+esc(codeTxt(h.codes.filter(x=>x!=='O'&&x!=='E')))+(h.flag?' · 다시 볼 통':'')+(h.note?'<span class="m">'+esc(h.note)+'</span>':'')+'</span><span class="d">'+esc(md(h.date))+'</span></button>').join(''):'<p class="hint">확인이 필요한 통이 없습니다.</p>';
+  const old=hs.filter(h=>level(h)==='old');
+  $('oldSum').textContent='점검한 지 '+(S.meta.stale||14)+'일 넘은 통 · '+old.length+'통';
+  $('oldList').innerHTML=old.map(h=>'<button data-h="'+esc(h.id)+'">'+esc(h.id)+'</button>').join('');
+  const n=cnt.bad+cnt.warn,nt=$('ntodo');nt.hidden=!n;nt.textContent=n;
+}
+$('tYards').onclick=e=>{const b=e.target.closest('.chip');if(b){S.filt=b.dataset.y;renderAll()}};
+
+/* ---------- hives grid ---------- */
+function renderHives(){
+  yardChips($('gYards'),S.filt,1);
+  const ys=yardsAll().filter(y=>!S.filt||y===S.filt);
+  const all=active();
+  $('grids').innerHTML=ys.map(y=>{const hs=all.filter(h=>h.y===y);return'<h2>'+esc(yardName(y))+' <span class="hint">'+hs.length+'통</span></h2><div class="grid">'+hs.map(h=>'<button class="tile '+level(h)+(h.flag?' fl':'')+'" data-h="'+esc(h.id)+'" title="'+esc(h.id+' '+codeTxt(h.codes))+'">'+h.n+'</button>').join('')+'</div>'}).join('')||'<p class="hint">등록된 벌통이 없습니다. 설정 탭에서 등록하세요.</p>';
+}
+$('gYards').onclick=e=>{const b=e.target.closest('.chip');if(b){S.filt=b.dataset.y;renderAll()}};
+
+/* ---------- detail sheet ---------- */
+let cur=null;
+async function openHive(id){
+  cur=id;const h=S.hives[id]||{};
+  $('dTitle').textContent=id+(h.y?' · '+yardName(h.y):'');
+  $('dState').innerHTML=h.date?'<div class="item '+level(h)+'" style="cursor:default"><b>'+esc(md(h.date))+'</b><span class="t">'+esc(codeTxt(h.codes))+(h.frames!=null?' · 소비 '+esc(h.frames):'')+(h.flag?' · 다시 볼 통':'')+(h.note?'<span class="m">'+esc(h.note)+'</span>':'')+'</span><span class="d">'+esc(h.by||'')+'</span></div>':'<p class="hint">아직 점검 기록 없음</p>';
+  $('dOff').textContent=h.active===false?'다시 활성화':'비활성 (합봉·폐사)';
+  $('dOff').hidden=!S.hives[id];
+  $('dHist').innerHTML='<span class="hint">불러오는 중…</span>';
+  $('ov').hidden=false;$('dX').focus();
+  const y=new Date().getFullYear();let rows=[];
+  try{for(const yr of[y,y-1]){const d=await getDoc('hist/'+id+'_'+yr);if(d&&d.e)rows=rows.concat(d.e)}}catch(e){}
+  for(const j of Q)if(j.t==='insp'&&j.e.h===id&&!rows.some(r=>r.id===j.e.id))rows.push(j.e);
+  if(cur!==id)return;
+  rows.sort((a,b)=>(b.d+'|'+b.ts)<(a.d+'|'+a.ts)?-1:1);
+  $('dHist').innerHTML=rows.length?rows.map(r=>'<div><b>'+esc(r.d)+'</b>'+esc(codeTxt(r.c))+(r.f!=null?' · 소비 '+esc(r.f):'')+(r.fl?' · 다시 볼 통':'')+(r.m?' · '+esc(r.m):'')+(r.b?' <span class="hint">('+esc(r.b)+')</span>':'')+'</div>').join(''):'<span class="hint">올해·작년 기록이 없습니다.</span>';
+}
+function closeHive(){$('ov').hidden=true;cur=null}
+$('dX').onclick=closeHive;$('ov').onclick=e=>{if(e.target===$('ov'))closeHive()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)closeHive()});
+$('dGo').onclick=()=>{const [y,n]=cur.split('-');S.yard=y;S.num=+n;closeHive();go('check');loadHive()};
+$('dOff').onclick=async()=>{const h=S.hives[cur];if(!h)return;try{await setDoc('hives/'+cur,Object.assign({},h,{active:h.active===false,aTs:Date.now()}));toast(cur+(h.active===false?' 활성화':' 비활성 처리'));closeHive()}catch(e){toast('저장 실패: 연결을 확인하세요')}};
+document.body.addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b&&!b.closest('#ov'))openHive(b.dataset.h)});
+
+/* ---------- yard work ---------- */
+$('wTypes').innerHTML=WORK.map(w=>'<button class="chip'+(w===S.wType?' on':'')+'" data-w="'+esc(w)+'">'+esc(w)+'</button>').join('');
+$('wTypes').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S.wType=b.dataset.w;for(const c of $('wTypes').children)c.classList.toggle('on',c===b)};
+function renderYard(){
+  const sel=$('wYard'),v=sel.value;
+  sel.innerHTML='<option value="">전체 봉장</option>'+yardsAll().map(y=>'<option value="'+esc(y)+'">'+esc(yardName(y))+'</option>').join('');sel.value=v;
+  const rows=S.ylog.concat(Q.filter(j=>j.t==='yard').map(j=>j.e).filter(e=>!S.ylog.some(x=>x.id===e.id))).sort((a,b)=>(b.d+'|'+b.ts)<(a.d+'|'+a.ts)?-1:1).slice(0,60);
+  $('wList').innerHTML=rows.length?rows.map(r=>'<div class="item ok"><b>'+esc(md(r.d))+'</b><span class="t"><b style="font-size:15px">'+esc(r.k)+'</b> · '+esc(r.y?yardName(r.y):'전체 봉장')+(r.q?' · '+esc(r.q):'')+(r.m||r.b?'<span class="m">'+esc(r.m)+(r.b?' ('+esc(r.b)+')':'')+'</span>':'')+'</span></div>').join(''):'<p class="hint">올해 작업 기록이 없습니다.</p>';
+}
+$('wSave').onclick=()=>{
+  freshDates();
+  const ts=Date.now();const e={id:ts.toString(36)+Math.random().toString(36).slice(2,6),d:$('wDate').value||today(),y:$('wYard').value,k:S.wType,q:$('wQty').value.trim(),m:$('wMemo').value.trim(),b:S.who,ts};
+  Q.push({t:'yard',e});saveQ();$('wQty').value='';$('wMemo').value='';toast(e.k+' 기록됨');renderYard();flush();
+};
+
+/* ---------- setup ---------- */
+function renderSetup(){
+  const all=Object.values(S.hives);
+  $('yList').innerHTML=yardsAll().map(y=>{const n=all.filter(h=>h&&h.y===y&&h.active!==false).length;return'<div class="item ok" style="grid-template-columns:60px minmax(0,1fr) auto"><b>'+esc(y)+'</b><span class="t">'+esc((S.meta.yards.find(x=>x.c===y)||{}).name||'')+'</span><span class="d">'+n+'통</span></div>'}).join('')||'<p class="hint">아직 없습니다.</p>';
+  if(document.activeElement!==$('sStale'))$('sStale').value=S.meta.stale||14;
+  $('mode').textContent=S.mode==='db'?'저장 위치: 공유 저장소. 이 페이지를 함께 쓰는 사람과 모든 기기에서 같은 기록을 봅니다. 신호가 약할 때 입력한 기록은 휴대폰에 보관했다가 자동으로 보냅니다.':S.mode==='local'?'저장 위치: 이 기기. 기록은 인터넷으로 보내지 않습니다. · 버전 1.0':'';
+  const ysel=$('xYear');if(!ysel.options.length){const y=new Date().getFullYear();ysel.innerHTML=[y,y-1,y-2].map(v=>'<option>'+v+'</option>').join('')}
+}
+$('sWho').value=S.who;
+$('sWho').onchange=()=>{S.who=$('sWho').value.trim();ls.set('who',S.who);$('who').textContent=S.who?'기록자: '+S.who:''};
+$('sStale').onchange=async()=>{const v=Math.max(1,parseInt($('sStale').value,10)||14);if(S.mode==='wait')return;try{await setDoc('meta/main',Object.assign({},S.meta,{stale:v}));toast('저장됨')}catch(e){toast('저장 실패')}};
+$('rCode').oninput=()=>{$('rCode').value=$('rCode').value.toUpperCase().replace(/[^A-Z]/g,'')};
+$('rGo').onclick=async()=>{
+  const c=$('rCode').value,name=$('rName').value.trim(),a=parseInt($('rFrom').value,10),b=parseInt($('rTo').value,10),msg=$('rMsg');
+  if(!/^[A-Z]{1,3}$/.test(c)){msg.textContent='봉장 코드를 영문 대문자 1~3자로 넣으세요.';return}
+  if(!(a>0&&b>=a&&b-a<1000)){msg.textContent='번호 범위를 확인하세요 (한 번에 1000통까지).';return}
+  if(S.mode==='wait'||(S.mode==='db'&&!loaded)){msg.textContent='저장소 연결을 기다리는 중입니다. 잠시 후 다시 누르세요.';return}
+  $('rGo').disabled=true;let made=0;
+  try{
+    const ys=S.meta.yards.filter(y=>y.c!==c).concat([{c,name:name||(S.meta.yards.find(y=>y.c===c)||{}).name||''}]).sort((x,y)=>x.c<y.c?-1:1);
+    await setDoc('meta/main',Object.assign({},S.meta,{yards:ys}));
+    for(let n=a;n<=b;n++){const id=hidOf(c,n);if(S.hives[id])continue;await setDoc('hives/'+id,{y:c,n,active:true});made++;msg.textContent='등록 중… '+made+'통'}
+    msg.textContent=c+' 봉장: '+made+'통 새로 등록 ('+(b-a+1-made)+'통은 이미 있음)';
+    if(!S.yard||!S.hives[hidOf(S.yard,S.num)]){S.yard=c;S.num=a;loadHive()}
+  }catch(e){msg.textContent='등록 중 멈춤 ('+made+'통 완료): '+(e&&e.code==='invalid_argument'?'저장 권한이 없습니다.':'연결을 확인하고 다시 누르세요.')}
+  $('rGo').disabled=false;renderAll();
+};
+async function csv(){
+  const y=+$('xYear').value;const docs=await listHist(y);
+  const rows=[['날짜','벌통','봉장','상태코드','상태','소비','다시보기','메모','기록자']];
+  const es=[].concat(...docs.map(d=>d.e||[])).sort((a,b)=>(a.d+a.h)<(b.d+b.h)?-1:1);
+  for(const e of es)rows.push([e.d,e.h,e.y,(e.c||[]).join(' '),codeTxt(e.c),e.f??'',e.fl?'Y':'',e.m||'',e.b||'']);
+  return{n:es.length,y,text:rows.map(r=>r.map(v=>{v=String(v);return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')).join('\n')};
+}
+use('downloads').then(d=>{dl=d;if(!d)$('xDl').hidden=true});
+$('xDl').onclick=async()=>{const m=$('xMsg');m.textContent='만드는 중…';try{const r=await csv();await dl.save({filename:'양봉일지_'+r.y+'.csv',data:new Blob(['﻿'+r.text],{type:'text/csv'})});m.textContent=r.n+'건을 받았습니다.'}catch(e){m.textContent='받지 못했습니다. "내용 복사"를 써 보세요.'}};
+$('xCp').onclick=async()=>{const m=$('xMsg');try{const r=await csv();await copyText(r.text);m.textContent=r.n+'건을 복사했습니다. 엑셀이나 구글 시트에 붙여넣으세요.'}catch(e){m.textContent='복사하지 못했습니다.'}};
+
+/* ---------- backup ---------- */
+async function allDocs(col){
+  if(db){const s=await db.collection(col).get();return s.docs.map(d=>[d.id,d.data()])}
+  const out=[],pre='bj:d/'+col+'/';for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(pre))out.push([k.slice(pre.length),JSON.parse(localStorage.getItem(k))])}return out;
+}
+$('bkOut').onclick=async()=>{const m=$('bkMsg');
+  if(!loaded||Q.length){m.textContent='아직 저장 중인 기록이 있습니다. 잠시 후 다시 누르세요.';flush();return}
+  m.textContent='만드는 중…';
+  try{const o={app:'bee-journal',v:1,at:Date.now(),meta:S.meta,hives:await allDocs('hives'),hist:await allDocs('hist'),yardlog:await allDocs('yardlog')};
+    const n=o.hist.reduce((a,[,d])=>a+(d.e||[]).length,0);
+    await dl.save({filename:'양봉일지_백업_'+today()+'.json',data:new Blob([JSON.stringify(o)],{type:'application/json'})});
+    m.textContent='벌통 '+o.hives.length+'통, 점검 기록 '+n+'건을 백업했습니다.'}
+  catch(e){m.textContent='백업 파일을 저장하지 못했습니다.'}};
+$('bkIn').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=async()=>{const f=$('bkFile').files[0],m=$('bkMsg');if(!f)return;
+  if(!loaded||Q.length){m.textContent='아직 저장 중인 기록이 있습니다. 잠시 후 다시 불러오세요.';$('bkFile').value='';return}
+  let o;try{o=JSON.parse(await f.text());if(o.app!=='bee-journal'||![o.hives,o.hist,o.yardlog].every(Array.isArray))throw 0}catch(e){m.textContent='양봉 일지 백업 파일이 아닙니다.';$('bkFile').value='';return}
+  $('bkIn').disabled=true;S.bulk=true;let add=0;
+  const okDate=e=>e&&typeof e.id==='string'&&/^\d{4}-\d\d-\d\d$/.test(e.d);
+  const merge=async(col,id,d)=>{const cur=await getDoc(col+'/'+id),arr=cur&&cur.e?cur.e.slice():[],have=new Set(arr.map(x=>x.id)),nw=(d.e||[]).filter(e=>okDate(e)&&!have.has(e.id));
+    if(nw.length){await setDoc(col+'/'+id,Object.assign({},d,{e:arr.concat(nw)}));add+=nw.length}};
+  try{
+    m.textContent='불러오는 중…';
+    await run({t:'meta',yards:(o.meta&&o.meta.yards||[]).filter(y=>y&&/^[A-Z]{1,3}$/.test(y.c))});
+    for(const [id,d] of o.hist)if(/^[A-Z]{1,3}-\d{3,}_\d{4}$/.test(id))await merge('hist',id,d);
+    for(const [id,d] of o.yardlog)if(/^\d{4}$/.test(id))await merge('yardlog',id,d);
+    for(const [id,v] of o.hives){if(!/^[A-Z]{1,3}-\d{3,}$/.test(id)||!v)continue;const c=await getDoc('hives/'+id);
+      if(!c){await setDoc('hives/'+id,v);continue}
+      const n=Object.assign({},c);if((v.key||'')>(c.key||''))for(const k of['codes','frames','note','date','by','flag','key'])if(v[k]!==undefined)n[k]=v[k];
+      if((v.aTs||0)>(c.aTs||0))for(const k of['active','mergedInto','from','aTs'])if(v[k]!==undefined)n[k]=v[k];
+      if(JSON.stringify(n)!==JSON.stringify(c))await setDoc('hives/'+id,n)}
+    m.textContent='불러왔습니다. 새 기록 '+add+'건이 추가됐습니다.';
+  }catch(e){m.textContent='불러오다가 멈췄습니다 ('+add+'건 추가됨). 다시 불러오면 이어서 합쳐집니다.'}
+  S.bulk=false;$('bkIn').disabled=false;$('bkFile').value='';renderAll()};
+
+/* ---------- routing ---------- */
+const TABS=['check','todo','hives','table','yard','setup'];
+function go(t){S.tab=t;for(const b of $('nav').children)b.classList.toggle('on',b.dataset.t===t);for(const x of TABS)$('v-'+x).hidden=x!==t;document.querySelector('main').classList.toggle('wide',t==='table'||t==='hives');if(location.hash.slice(1)!==t&&!/^[A-Z]{1,3}-\d+$/.test(location.hash.slice(1))){try{history.replaceState(null,'','#'+t)}catch(e){}};renderAll()}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.t);if(b.dataset.t!=='check')S.filt=S.filt}};
+function route(){const h=location.hash.slice(1),m=h.match(/^([A-Z]{1,3})-(\d{1,4})$/);
+  if(m){S.yard=m[1];S.num=+m[2];go('check');loadHive();const id=hidOf(m[1],+m[2]);if(loaded)openHive(id);else S.openAfter=id}else go(TABS.includes(h)?h:(innerWidth>=1000?'table':'check'))}
+addEventListener('hashchange',route);
+
+S.sort={k:'id',d:1};
+function renderTable(){
+  const all=active(),ys=yardsAll();
+  const sel=$('qY'),v=sel.value;sel.innerHTML='<option value="">봉장 전체</option>'+ys.map(y=>'<option value="'+esc(y)+'">'+esc(yardName(y))+'</option>').join('');sel.value=v;
+  const sum=ys.map(y=>{const hs=all.filter(h=>h.y===y),c={ok:0,warn:0,bad:0,old:0};let fs=0,fn=0,ld='';hs.forEach(h=>{c[level(h)]++;if(h.frames!=null){fs+=+h.frames;fn++}if(h.date&&h.date>ld)ld=h.date});return[yardName(y),hs.length,c.ok,c.warn,c.bad,c.old,fn?(fs/fn).toFixed(1):'–',md(ld)]});
+  const tot=sum.reduce((a,r)=>a.map((x,i)=>i>0&&i<6?x+r[i]:x),['합계',0,0,0,0,0,'','']);
+  $('sumT').innerHTML='<thead><tr><th>봉장</th><th>통 수</th><th>정상</th><th>주의</th><th>위험</th><th>미점검</th><th>평균 소비</th><th>최근 점검</th></tr></thead><tbody>'+sum.concat(sum.length>1?[tot]:[]).map(r=>'<tr><td><b>'+esc(r[0])+'</b></td>'+r.slice(1).map(x=>'<td class="n">'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody>';
+  const q=$('qS').value.trim().toLowerCase(),yf=$('qY').value,lf=$('qL').value;
+  let rows=all.filter(h=>{const l=level(h);
+    if(yf&&h.y!==yf)return false;
+    if(lf==='need'&&l!=='bad'&&l!=='warn')return false;
+    if(lf==='flag'&&!h.flag)return false;
+    if(lf&&lf!=='need'&&lf!=='flag'&&l!==lf)return false;
+    if(q&&!(h.id.toLowerCase().includes(q)||codeTxt(h.codes).includes(q)||(h.note||'').toLowerCase().includes(q)||(h.by||'').toLowerCase().includes(q)))return false;
+    return true});
+  const LO={bad:0,warn:1,old:2,ok:3},k=S.sort.k,d=S.sort.d;
+  const key=h=>k==='id'?h.y+pad(h.n):k==='date'?(h.date||''):k==='lv'?LO[level(h)]:k==='f'?(h.frames==null?-1:+h.frames):k==='by'?(h.by||''):(h.note||'');
+  rows.sort((a,b)=>{const x=key(a),y=key(b);return(x<y?-1:x>y?1:0)*d||(a.y+pad(a.n)<b.y+pad(b.n)?-1:1)});
+  $('qN').textContent=rows.length+'통 표시 / 전체 '+all.length+'통';
+  const H=[['id','벌통'],['date','최근 점검'],['lv','상태'],['f','소비'],['note','메모'],['by','기록자']];
+  $('allT').innerHTML='<thead><tr>'+H.map(h=>'<th><button data-k="'+h[0]+'">'+h[1]+(k===h[0]?(d>0?' ▲':' ▼'):'')+'</button></th>').join('')+'</tr></thead><tbody>'+rows.map(h=>{const l=level(h),ds=daysSince(h.date);return'<tr data-h="'+esc(h.id)+'"><td><b>'+esc(h.id)+'</b></td><td>'+(h.date?esc(h.date)+' <span class="hint">('+ds+'일 전)</span>':'<span class="hint">기록 없음</span>')+'</td><td><span class="lv '+l+'">'+({ok:'정상',warn:'주의',bad:'위험',old:'미점검'})[l]+'</span> '+esc(codeTxt((h.codes||[]).filter(x=>x!=='O')))+(h.flag?' · 다시 볼 통':'')+'</td><td class="n">'+esc(h.frames??'')+'</td><td>'+esc(h.note||'')+'</td><td>'+esc(h.by||'')+'</td></tr>'}).join('')+'</tbody>';
+}
+$('allT').addEventListener('click',e=>{const b=e.target.closest('th button');if(!b)return;e.stopPropagation();const k=b.dataset.k;S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:k==='date'?-1:1};renderTable()});
+let qt;$('qS').oninput=()=>{clearTimeout(qt);qt=setTimeout(renderTable,200)};
+$('qY').onchange=renderTable;$('qL').onchange=renderTable;
+function renderAll(){if(S.bulk)return;renderCheck();renderTodo();if(S.tab==='hives')renderHives();if(S.tab==='table')renderTable();renderYard();renderSetup();status()}
+
+route();
+use('db').then(d=>{if(d){db=d;initDb()}else initLocal()});
+}
+</script>
+</body>
+</html>
